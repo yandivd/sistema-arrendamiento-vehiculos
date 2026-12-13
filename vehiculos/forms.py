@@ -16,6 +16,14 @@ class VehiculoForm(forms.ModelForm):
             'patente', 'marca', 'modelo', 'anio', 'tipo', 'capacidad',
             'km_inicial', 'km_actual', 'tarifa_km', 'estado',
         ]
+
+        labels = {
+            'anio': 'Año',
+            'km_inicial': 'Km inicial',
+            'km_actual': 'Km actual',
+            'tarifa_km': 'Tarifa por km',
+        }
+        
         error_messages = {
             'patente': {'unique': 'Ya existe un vehículo con esta patente.'},
         }

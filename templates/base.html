@@ -8,11 +8,19 @@
 <body>
     <nav class="navbar navbar-expand navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="/">Arriendos</a>
-        <a class="nav-link text-white" href="#">Vehículos</a>
+        <a class="nav-link text-white" href="{% url 'vehiculos:lista' %}">Vehículos</a>
         <a class="nav-link text-white" href="#">Clientes</a>
         <a class="nav-link text-white" href="#">Arriendos</a>
     </nav>
     <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
         {% block content %}{% endblock %}
     </div>
 </body>

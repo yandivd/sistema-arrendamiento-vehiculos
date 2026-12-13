@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ titulo }}</h1>
+    <a class="btn btn-primary" href="{% url 'vehiculos:crear' %}">Nuevo vehículo</a>
+</div>
+
+{% if estados %}
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="estado" class="form-select">
+            <option value="">Todos los estados</option>
+            {% for valor, nombre in estados %}
+                <option value="{{ valor }}" {% if valor == estado_sel %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="tipo" class="form-select">
+            <option value="">Todos los tipos</option>
+            {% for valor, nombre in tipos %}
+                <option value="{{ valor }}" {% if valor == tipo_sel %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-secondary">Filtrar</button>
+        <a class="btn btn-outline-secondary" href="{% url 'vehiculos:lista' %}">Limpiar</a>
+    </div>
+</form>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Patente</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Año</th>
+                <th>Tipo</th>
+                <th>Km actual</th>
+                <th>Tarifa/km</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehiculos %}
+            <tr>
+                <td>{{ v.patente }}</td>
+                <td>{{ v.marca }}</td>
+                <td>{{ v.modelo }}</td>
+                <td>{{ v.anio }}</td>
+                <td>{{ v.get_tipo_display }}</td>
+                <td>{{ v.km_actual }}</td>
+                <td>{{ v.tarifa_km }}</td>
+                <td>{{ v.get_estado_display }}</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'vehiculos:detalle' v.pk %}">Ver</a>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'vehiculos:editar' v.pk %}">Editar</a>
+                    <a class="btn btn-sm btn-outline-danger" href="{% url 'vehiculos:eliminar' v.pk %}">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">No hay vehículos para mostrar.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
