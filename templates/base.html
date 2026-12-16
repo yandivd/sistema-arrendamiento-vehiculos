@@ -10,7 +10,7 @@
         <a class="navbar-brand" href="/">Arriendos</a>
         <a class="nav-link text-white" href="#">Vehículos</a>
         <a class="nav-link text-white" href="#">Clientes</a>
-        <a class="nav-link text-white" href="#">Arriendos</a>
+        <a class="nav-link text-white" href="{% url 'arriendos:lista' %}">Arriendos</a>
     </nav>
     <div class="container mt-4">
         {% block content %}{% endblock %}
