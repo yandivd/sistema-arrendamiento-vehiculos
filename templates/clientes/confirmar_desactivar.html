@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Desactivar cliente</h1>
+
+{% if bloqueado %}
+  <div class="alert alert-danger">
+    <strong>No se puede desactivar a {{ cliente.nombre }}:</strong> tiene arriendos activos.
+    Finalícelos primero.
+  </div>
+  <ul>
+    {% for a in arriendos_activos %}
+      <li>{{ a.vehiculo }} — desde {{ a.fecha_inicio|date:"d/m/Y" }}</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'clientes:detalle' cliente.pk %}" class="btn btn-secondary">Volver</a>
+{% else %}
+  <p>¿Seguro que desea desactivar a <strong>{{ cliente.nombre }}</strong> ({{ cliente.rut }})?
+     El cliente no se borra, pero dejará de aparecer al crear arriendos.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, desactivar</button>
+    <a href="{% url 'clientes:detalle' cliente.pk %}" class="btn btn-link">Cancelar</a>
+  </form>
+{% endif %}
+{% endblock %}
