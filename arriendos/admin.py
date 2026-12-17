@@ -5,8 +5,7 @@ from .models import Arriendo, Factura
 
 @admin.register(Arriendo)
 class ArriendoAdmin(admin.ModelAdmin):
-    # Waiting for vehiculo and cliente migrations.
-    #list_display = ('id', 'cliente', 'vehiculo', 'estado', 'fecha_inicio', 'fecha_fin')
+    list_display = ('id', 'cliente', 'vehiculo', 'estado', 'fecha_inicio', 'fecha_fin')
     list_display = ('id', 'estado', 'fecha_inicio', 'fecha_fin')
     list_filter = ('estado',)
 

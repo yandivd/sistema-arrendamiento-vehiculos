@@ -2,9 +2,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-# Waiting for models
-# from clienter.models import clienter
-# from vehiculos.models import Vehiculo
+from clienter.models import clienter
+from vehiculos.models import Vehiculo
 from .models import Arriendo
 
 DATETIME_LOCAL = '%Y-%m-%dT%H:%M'

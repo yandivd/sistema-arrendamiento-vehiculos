@@ -4,8 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.db import transaction
 from django.utils import timezone
 
-# Waiting for vehiculos app
-#from vehiculos.models import Vehiculo
+from vehiculos.models import Vehiculo
 from .models import Arriendo, Factura
 
 DOS_DECIMALES = Decimal('0.01')
@@ -58,82 +57,80 @@ def generar_numero_factura():
 
 # OPERACIONES
 
-#Wating for vehiculo app
 # @transaction.atomic: if anything fails midway (for example the invoice creation), 
 # the vehicle and arriendo changes roll back too.
 @transaction.atomic
 def crear_arriendo(cliente, vehiculo, fecha_inicio=None):
-    ...
-    # Releemos el vehiculo bloqueando la fila para evitar doble arriendo
+    # Releemos el vehiculo bloqueando la fila para evitar doble arriendo.
+    # select_for_update() locks the row inside the transaction, which prevents two simultaneous 
+    # requests from renting the same vehicle or finalizing the same arriendo. SQLite ignores it, 
+    # so it's harmless in development and useful on PostgreSQL or MySQL.
+    vehiculo = Vehiculo.objects.select_for_update().get(pk=vehiculo.pk)
 
-    # # select_for_update() locks the row inside the transaction, which prevents two simultaneous 
-    # # requests from renting the same vehicle or finalizing the same arriendo. SQLite ignores it, 
-    # # so it's harmless in development and useful on PostgreSQL or MySQL.
-    # vehiculo = Vehiculo.objects.select_for_update().get(pk=vehiculo.pk)
+    if vehiculo.estado != 'disponible':
+       raise ArriendoError('El vehículo no está disponible para arriendo.')
 
-    # if vehiculo.estado != 'disponible':
-    #    raise ArriendoError('El vehículo no está disponible para arriendo.')
+    if cliente.estado != 'activo':
+       raise ArriendoError('El cliente está inactivo y no puede arrendar.')
 
-    # if cliente.estado != 'activo':
-    #    raise ArriendoError('El cliente está inactivo y no puede arrendar.')
+    arriendo = Arriendo.objects.create(
+       cliente=cliente,
+       vehiculo=vehiculo,
+       fecha_inicio=fecha_inicio or timezone.now(),
+       km_inicio=vehiculo.km_actual,
+    )
 
-    # arriendo = Arriendo.objects.create(
-    #    cliente=cliente,
-    #    vehiculo=vehiculo,
-    #    fecha_inicio=fecha_inicio or timezone.now(),
-    #    km_inicio=vehiculo.km_actual,
-    # )
-
-    # vehiculo.estado = 'arrendado'
-    # vehiculo.save(update_fields=['estado'])
+    vehiculo.estado = 'arrendado'
+    vehiculo.save(update_fields=['estado'])
     
-    # return arriendo
+    return arriendo
 
 @transaction.atomic
 def finalizar_arriendo(arriendo, km_fin, fecha_fin):
-    ...
     # Releemos el arriendo bloqueándolo para evitar finalizarlo dos veces
-    # arriendo = (
-    #     Arriendo.objects.select_for_update()
-    #     .select_related('vehiculo', 'cliente')
-    #     .get(pk=arriendo.pk)
-    # )
+    arriendo = (
+        Arriendo.objects.select_for_update()
+        .select_related('vehiculo', 'cliente')
+        .get(pk=arriendo.pk)
+    )
 
-    # if arriendo.estado == 'finalizado':
-    #     raise ArriendoError('El arriendo ya fue finalizado.')
+    if arriendo.estado == 'finalizado':
+        raise ArriendoError('El arriendo ya fue finalizado.')
     
-    # if arriendo.estado != 'activo':
-    #     raise ArriendoError('Solo se puede finalizar un arriendo activo.')
+    if arriendo.estado != 'activo':
+        raise ArriendoError('Solo se puede finalizar un arriendo activo.')
 
-    # if km_fin < arriendo.km_inicio:
-    #     raise ArriendoError('La fecha de finalización no puede ser anterior a la de inicio.')
+    if km_fin < arriendo.km_inicio:
+        raise ArriendoError('La fecha de finalización no puede ser anterior a la de inicio.')
 
-    # vehiculo = arriendo.vehiculo
-    # km_recorridos = km_fin - arriendo.km_inicio
-    # duracion = fecha_fin - arriendo.fecha_inicio
-    # subtotal, recargo, total = calcular_montos(km_recorridos, vehiculo.tarifa_km, duracion)
+    vehiculo = arriendo.vehiculo
+    km_recorridos = km_fin - arriendo.km_inicio
+    duracion = fecha_fin - arriendo.fecha_inicio
+    subtotal, recargo, total = calcular_montos(km_recorridos, vehiculo.tarifa_km, duracion)
 
-    # factura = Factura.objects.create(
-    #     numero=generar_numero_factura(),
-    #     arriendo =arriendo,
-    #     km_recorridos=km_recorridos,
-    # # tarifa_km is copied from the vehicle at finalization time
-    #     tarifa_km=vehiculo.tarifa_km,
-    #     subtotal=subtotal,
-    #     recargo=recargo,
-    #     total=total,
-    # )
+    factura = Factura.objects.create(
+        numero=generar_numero_factura(),
+        arriendo =arriendo,
+        km_recorridos=km_recorridos,
 
-    # arriendo.km_fin = km_fin
-    # arriendo.fecha_fin = fecha_fin
-    # arriendo.estado = 'finalizado'
-    # arriendo.save(update_fields=['km_fin', 'fecha_fin', 'estado'])
+        # tarifa_km is copied from the vehicle at finalization time
+        tarifa_km=vehiculo.tarifa_km,
+        
+        subtotal=subtotal,
+        recargo=recargo,
+        total=total,
+    )
 
-    # vehiculo.estado = 'disponible'
-    # vehiculo.km_actual = km_fin
-    # vehiculo.save(update_fields=['estado', 'km_actual'])
+    arriendo.km_fin = km_fin
+    arriendo.fecha_fin = fecha_fin
+    arriendo.estado = 'finalizado'
+    arriendo.save(update_fields=['km_fin', 'fecha_fin', 'estado'])
 
-    # return factura
+    vehiculo.estado = 'disponible'
+    vehiculo.km_actual = km_fin
+    vehiculo.save(update_fields=['estado', 'km_actual'])
+
+    return factura
 
 
 
