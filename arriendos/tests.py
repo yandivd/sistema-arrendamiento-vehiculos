@@ -3,10 +3,10 @@ from decimal import Decimal
 
 from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
-from django.utlis import timezone
+from django.utils import timezone
 
-from clientes.models import clientes
-from vehiculos.models import vehiculos
+from clientes.models import Cliente
+from vehiculos.models import Vehiculo
 
 from .import services
 from .forms import ArriendoForm, FinalizarArriendoForm
@@ -69,7 +69,7 @@ class CalcularMontosTests(SimpleTestCase):
         subtotal, recargo, total = services.calcular_montos(
             250,
             Decimal('500.00'),
-            tiemdelta(days=10),
+            timedelta(days=10),
         )
 
         self.assertEqual(subtotal, Decimal('125000.00'))
@@ -92,7 +92,7 @@ class CalcularMontosTests(SimpleTestCase):
             timedelta(days=7, hours=1),
         )
 
-        self.assertEqual(recargo, Decimal('500.00'))
+        self.assertEqual(recargo, Decimal('5000.00'))
 
     def test_redondeo_a_dos_decimales(self):
         # 3 km * 33.335 = 100.005 -> 100.01 (Round half up)
@@ -204,7 +204,7 @@ class FinalizarArriendoServiceTests(TestCase):
         self.assertEqual(factura.recargo, Decimal('12500.00'))
         self.assertEqual(factura.total, Decimal('137500.00'))
 
-        self.arriendo.refresh_form_db()
+        self.arriendo.refresh_from_db()
         self.assertEqual(self.arriendo.estado, 'finalizado')
         self.assertEqual(self.arriendo.km_fin, 1250)
         self.assertEqual(self.arriendo.fecha_fin, fin)
@@ -313,7 +313,7 @@ class FinalizarArriendoFormTests(TestCase):
 
     def test_km_fin_menor_a_km_inicio(self):
         form = FinalizarArriendoForm(
-            {'km_fin': 500, 'fecha_fin': texto_local(timezone.now)},
+            {'km_fin': 500, 'fecha_fin': texto_local(timezone.now())},
             instance=self.arriendo,
         )
 
@@ -324,7 +324,7 @@ class FinalizarArriendoFormTests(TestCase):
         form = FinalizarArriendoForm(
             {
                 'km_fin': 1100,
-                'fecha_fin': texto_local(timezone.now()) - timedelta(days=5),
+                'fecha_fin': texto_local(timezone.now() - timedelta(days=5)),
             },
 
             instance=self.arriendo,

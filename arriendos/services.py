@@ -31,7 +31,7 @@ def calcular_montos(km_recorridos, tarifa_km, duracion):
 
     subtotal = _redondear(Decimal(km_recorridos) * Decimal(tarifa_km))
 
-    if duración > UMBRAL_RECARGO:
+    if duracion > UMBRAL_RECARGO:
         recargo = _redondear(subtotal * TASA_RECARGO)
     else:
         recargo = Decimal('0.00')
@@ -102,6 +102,9 @@ def finalizar_arriendo(arriendo, km_fin, fecha_fin):
 
     if km_fin < arriendo.km_inicio:
         raise ArriendoError('La fecha de finalización no puede ser anterior a la de inicio.')
+
+    if fecha_fin < arriendo.fecha_inicio:
+        raise ArriendoError('La fecha de fin no puede ser anterior a la fecha de inicio.')
 
     vehiculo = arriendo.vehiculo
     km_recorridos = km_fin - arriendo.km_inicio

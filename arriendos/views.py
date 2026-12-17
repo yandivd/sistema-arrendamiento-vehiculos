@@ -135,7 +135,7 @@ def lista_facturas(request):
         'arriendo__vehiculo'
     )
 
-    filtro_form = FacturaFiltroFOrm(request.GET or None)
+    filtro_form = FacturaFiltroForm(request.GET or None)
 
     if filtro_form.is_valid():
         datos = filtro_form.cleaned_data
