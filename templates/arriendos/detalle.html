@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Arriendo #{{ arriendo.pk }}</h1>
+  <a href="{% url 'arriendos:lista' %}" class="btn btn-outline-secondary">Volver</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Estado</dt>
+      <dd class="col-sm-9">{{ arriendo.get_estado_display }}</dd>
+
+      <dt class="col-sm-3">Cliente</dt>
+      <dd class="col-sm-9">{{ arriendo.cliente }}</dd>
+
+      <dt class="col-sm-3">Vehículo</dt>
+      <dd class="col-sm-9">{{ arriendo.vehiculo }}</dd>
+
+      <dt class="col-sm-3">Fecha de inicio</dt>
+      <dd class="col-sm-9">{{ arriendo.fecha_inicio|date:"d/m/Y H:i" }}</dd>
+
+      <dt class="col-sm-3">Fecha de término</dt>
+      <dd class="col-sm-9">{{ arriendo.fecha_fin|date:"d/m/Y H:i"|default:"—" }}</dd>
+
+      <dt class="col-sm-3">Km inicial</dt>
+      <dd class="col-sm-9">{{ arriendo.km_inicio }}</dd>
+
+      <dt class="col-sm-3">Km final</dt>
+      <dd class="col-sm-9">{{ arriendo.km_fin|default_if_none:"—" }}</dd>
+    </dl>
+  </div>
+</div>
+
+{% if arriendo.estado == 'activo' %}
+  <a href="{% url 'arriendos:finalizar' arriendo.pk %}" class="btn btn-success">Finalizar arriendo</a>
+{% endif %}
+
+{% if factura %}
+<div class="card mt-4">
+  <div class="card-header">Factura asociada</div>
+  <div class="card-body">
+    <p class="mb-1"><strong>{{ factura.numero }}</strong></p>
+    <p class="mb-1">Km recorridos: {{ factura.km_recorridos }}</p>
+    <p class="mb-3">Total: <strong>${{ factura.total|floatformat:"2g" }}</strong></p>
+    <a href="{% url 'arriendos:factura_detalle' factura.pk %}" class="btn btn-outline-primary">Ver factura</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

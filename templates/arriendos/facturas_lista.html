@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Facturas</h1>
+  <a href="{% url 'arriendos:lista' %}" class="btn btn-outline-secondary">Ver arriendos</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+  {% if filtro_form.non_field_errors %}
+    <div class="col-12">
+      <div class="alert alert-danger mb-0">
+        {% for error in filtro_form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    </div>
+  {% endif %}
+  <div class="col-md-3">
+    <label class="form-label" for="{{ filtro_form.cliente.id_for_label }}">Cliente</label>
+    {{ filtro_form.cliente }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="{{ filtro_form.fecha_desde.id_for_label }}">Desde</label>
+    {{ filtro_form.fecha_desde }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="{{ filtro_form.fecha_hasta.id_for_label }}">Hasta</label>
+    {{ filtro_form.fecha_hasta }}
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    <a href="{% url 'arriendos:facturas' %}" class="btn btn-link">Limpiar</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>N°</th>
+        <th>Cliente</th>
+        <th>Vehículo</th>
+        <th>Emisión</th>
+        <th class="text-end">Total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for factura in facturas %}
+      <tr>
+        <td>{{ factura.numero }}</td>
+        <td>{{ factura.arriendo.cliente }}</td>
+        <td>{{ factura.arriendo.vehiculo }}</td>
+        <td>{{ factura.fecha_emision|date:"d/m/Y" }}</td>
+        <td class="text-end">${{ factura.total|floatformat:"2g" }}</td>
+        <td class="text-end">
+          <a href="{% url 'arriendos:factura_detalle' factura.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted py-4">No hay facturas que mostrar.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

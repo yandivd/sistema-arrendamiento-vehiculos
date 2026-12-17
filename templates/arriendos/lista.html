@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Arriendos</h1>
+  <div>
+    <a href="{% url 'arriendos:facturas' %}" class="btn btn-outline-secondary">Ver facturas</a>
+    <a href="{% url 'arriendos:crear' %}" class="btn btn-primary">Nuevo arriendo</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+  <div class="col-md-3">
+    <label class="form-label" for="{{ filtro_form.cliente.id_for_label }}">Cliente</label>
+    {{ filtro_form.cliente }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="{{ filtro_form.vehiculo.id_for_label }}">Vehículo</label>
+    {{ filtro_form.vehiculo }}
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="{{ filtro_form.estado.id_for_label }}">Estado</label>
+    {{ filtro_form.estado }}
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    <a href="{% url 'arriendos:lista' %}" class="btn btn-link">Limpiar</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Cliente</th>
+        <th>Vehículo</th>
+        <th>Inicio</th>
+        <th>Fin</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for arriendo in arriendos %}
+      <tr>
+        <td>{{ arriendo.pk }}</td>
+        <td>{{ arriendo.cliente }}</td>
+        <td>{{ arriendo.vehiculo }}</td>
+        <td>{{ arriendo.fecha_inicio|date:"d/m/Y H:i" }}</td>
+        <td>{{ arriendo.fecha_fin|date:"d/m/Y H:i"|default:"—" }}</td>
+        <td>
+          {% if arriendo.estado == 'activo' %}
+            <span class="badge text-bg-success">Activo</span>
+          {% elif arriendo.estado == 'finalizado' %}
+            <span class="badge text-bg-secondary">Finalizado</span>
+          {% else %}
+            <span class="badge text-bg-danger">Cancelado</span>
+          {% endif %}
+        </td>
+        <td class="text-end">
+          <a href="{% url 'arriendos:detalle' arriendo.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+          {% if arriendo.estado == 'activo' %}
+            <a href="{% url 'arriendos:finalizar' arriendo.pk %}" class="btn btn-sm btn-outline-success">Finalizar</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="text-center text-muted py-4">No hay arriendos que mostrar.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
