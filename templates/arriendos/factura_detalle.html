@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  @media print {
+    nav, .alert, .no-print { display: none !important; }
+    body { background: #fff; }
+    .factura { border: none !important; box-shadow: none !important; }
+  }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a href="{% url 'arriendos:facturas' %}" class="btn btn-outline-secondary">Volver</a>
+  <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="card factura">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between mb-4">
+      <div>
+        <h1 class="h3 mb-0">Factura {{ factura.numero }}</h1>
+        <small class="text-muted">Emitida el {{ factura.fecha_emision|date:"d/m/Y H:i" }}</small>
+      </div>
+      <div class="text-end">
+        <strong>Arriendo #{{ arriendo.pk }}</strong>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-sm-6">
+        <h2 class="h6 text-uppercase text-muted">Cliente</h2>
+        <p class="mb-0">{{ arriendo.cliente }}</p>
+      </div>
+      <div class="col-sm-6">
+        <h2 class="h6 text-uppercase text-muted">Vehículo</h2>
+        <p class="mb-0">{{ arriendo.vehiculo }}</p>
+      </div>
+    </div>
+
+    <table class="table table-sm mb-4">
+      <tbody>
+        <tr>
+          <th>Período</th>
+          <td>{{ arriendo.fecha_inicio|date:"d/m/Y H:i" }} — {{ arriendo.fecha_fin|date:"d/m/Y H:i" }}</td>
+        </tr>
+        <tr>
+          <th>Km inicial / final</th>
+          <td>{{ arriendo.km_inicio }} / {{ arriendo.km_fin }}</td>
+        </tr>
+        <tr>
+          <th>Km recorridos</th>
+          <td>{{ factura.km_recorridos }}</td>
+        </tr>
+        <tr>
+          <th>Tarifa por km</th>
+          <td>${{ factura.tarifa_km|floatformat:"2g" }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="table table-borderless w-auto ms-auto mb-0">
+      <tbody>
+        <tr>
+          <td class="text-end">Subtotal</td>
+          <td class="text-end">${{ factura.subtotal|floatformat:"2g" }}</td>
+        </tr>
+        <tr>
+          <td class="text-end">Recargo (10% por más de 7 días)</td>
+          <td class="text-end">${{ factura.recargo|floatformat:"2g" }}</td>
+        </tr>
+        <tr class="border-top">
+          <td class="text-end"><strong>Total</strong></td>
+          <td class="text-end"><strong>${{ factura.total|floatformat:"2g" }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
