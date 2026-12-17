@@ -2,7 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from clienter.models import clienter
+from clientes.models import Cliente
 from vehiculos.models import Vehiculo
 from .models import Arriendo
 
