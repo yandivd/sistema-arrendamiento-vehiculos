@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar vehículo{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Eliminar vehículo</h1>
+
+{% if bloqueado %}
+    <div class="alert alert-danger">
+        No se puede eliminar este vehículo porque tiene arriendos activos.
+    </div>
+    <p>
+        <strong>{{ vehiculo.patente }}</strong> - {{ vehiculo.marca }} {{ vehiculo.modelo }}
+    </p>
+    <a class="btn btn-outline-secondary" href="{% url 'vehiculos:detalle' vehiculo.pk %}">Volver</a>
+{% else %}
+    <p>
+        ¿Seguro que quieres eliminar el vehículo
+        <strong>{{ vehiculo.patente }}</strong> - {{ vehiculo.marca }} {{ vehiculo.modelo }}?
+        Esta acción no se puede deshacer.
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        <a class="btn btn-outline-secondary" href="{% url 'vehiculos:detalle' vehiculo.pk %}">Cancelar</a>
+    </form>
+{% endif %}
+{% endblock %}

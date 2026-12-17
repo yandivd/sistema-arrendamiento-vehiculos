@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ vehiculo.patente }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ vehiculo.patente }} - {{ vehiculo.marca }} {{ vehiculo.modelo }}</h1>
+    <span class="badge bg-secondary fs-6">{{ vehiculo.get_estado_display }}</span>
+</div>
+
+<table class="table table-bordered w-auto">
+    <tbody>
+        <tr><th>Patente</th><td>{{ vehiculo.patente }}</td></tr>
+        <tr><th>Marca</th><td>{{ vehiculo.marca }}</td></tr>
+        <tr><th>Modelo</th><td>{{ vehiculo.modelo }}</td></tr>
+        <tr><th>Año</th><td>{{ vehiculo.anio }}</td></tr>
+        <tr><th>Tipo</th><td>{{ vehiculo.get_tipo_display }}</td></tr>
+        <tr><th>Capacidad</th><td>{{ vehiculo.capacidad }}</td></tr>
+        <tr><th>Km inicial</th><td>{{ vehiculo.km_inicial }}</td></tr>
+        <tr><th>Km actual</th><td>{{ vehiculo.km_actual }}</td></tr>
+        <tr><th>Tarifa por km</th><td>{{ vehiculo.tarifa_km }}</td></tr>
+        <tr><th>Estado</th><td>{{ vehiculo.get_estado_display }}</td></tr>
+    </tbody>
+</table>
+
+<div>
+    <a class="btn btn-secondary" href="{% url 'vehiculos:editar' vehiculo.pk %}">Editar</a>
+    <a class="btn btn-danger" href="{% url 'vehiculos:eliminar' vehiculo.pk %}">Eliminar</a>
+    <a class="btn btn-outline-secondary" href="{% url 'vehiculos:lista' %}">Volver a la lista</a>
+</div>
+{% endblock %}

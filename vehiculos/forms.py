@@ -1,0 +1,52 @@
+from django import forms
+
+from .models import Vehiculo
+from .validators import validar_patente
+
+# El estado "arrendado" solo lo cambia el Módulo 3, no se elige a mano.
+ESTADOS_MANUALES = [e for e in Vehiculo.ESTADOS if e[0] != 'arrendado']
+
+
+class VehiculoForm(forms.ModelForm):
+    patente = forms.CharField(max_length=10, validators=[validar_patente])
+
+    class Meta:
+        model = Vehiculo
+        fields = [
+            'patente', 'marca', 'modelo', 'anio', 'tipo', 'capacidad',
+            'km_inicial', 'km_actual', 'tarifa_km', 'estado',
+        ]
+
+        labels = {
+            'anio': 'Año',
+            'km_inicial': 'Km inicial',
+            'km_actual': 'Km actual',
+            'tarifa_km': 'Tarifa por km',
+        }
+        
+        error_messages = {
+            'patente': {'unique': 'Ya existe un vehículo con esta patente.'},
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        editando = self.instance.pk is not None
+
+        # Al editar, la patente no se puede cambiar.
+        if editando:
+            self.fields['patente'].disabled = True
+
+        # El estado "arrendado" no se puede poner desde el formulario.
+        if editando and self.instance.estado == 'arrendado':
+            self.fields['estado'].disabled = True
+        else:
+            self.fields['estado'].choices = ESTADOS_MANUALES
+
+    def clean_patente(self):
+        return self.cleaned_data['patente'].upper()
+
+    def clean_tarifa_km(self):
+        tarifa = self.cleaned_data['tarifa_km']
+        if tarifa <= 0:
+            raise forms.ValidationError('La tarifa por km debe ser mayor que 0.')
+        return tarifa
