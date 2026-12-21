@@ -58,3 +58,14 @@ class VehiculoForm(forms.ModelForm):
         if tarifa <= 0:
             raise forms.ValidationError('La tarifa por km debe ser mayor que 0.')
         return tarifa
+
+    def clean(self):
+        datos = super().clean()
+        km_inicial = datos.get('km_inicial')
+        km_actual = datos.get('km_actual')
+        if km_inicial is not None and km_actual is not None and km_inicial > km_actual:
+            self.add_error(
+                'km_inicial',
+                'El km inicial no puede ser mayor que el km actual.',
+            )
+        return datos
