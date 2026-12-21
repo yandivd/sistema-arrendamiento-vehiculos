@@ -87,3 +87,13 @@ class VehiculoTests(TestCase):
             response = self.client.post(url)
         self.assertTrue(Vehiculo.objects.filter(pk=vehiculo.pk).exists())
         self.assertContains(response, 'arriendos activos')
+
+    def test_km_inicial_mayor_que_km_actual(self):
+        form = VehiculoForm(data=datos_validos(km_inicial=2000, km_actual=1000))
+        self.assertFalse(form.is_valid())
+        self.assertIn('km_inicial', form.errors)
+
+    def test_anio_fuera_de_rango(self):
+        form = VehiculoForm(data=datos_validos(anio=20201234))
+        self.assertFalse(form.is_valid())
+        self.assertIn('anio', form.errors)
