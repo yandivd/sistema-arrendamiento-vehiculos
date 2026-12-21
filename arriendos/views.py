@@ -114,18 +114,18 @@ def finalizar_arriendo(request, pk):
 
                 return redirect('arriendos:factura_detalle', pk=factura.pk)
 
-        else:
-            form = FinalizarArriendoForm(instance=arriendo)
+    else:
+        form = FinalizarArriendoForm(instance=arriendo)
 
-        return render(
-            reuqest, 
-            'arriendos/finalizar.html',
+    return render(
+        request, 
+        'arriendos/finalizar.html',
 
-            {
-                'form': form,
-                'arriendo': arriendo,
-            }
-        )
+        {
+            'form': form,
+            'arriendo': arriendo,
+        }
+    )
 
 # FACTURAS
 
